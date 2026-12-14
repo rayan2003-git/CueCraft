@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CueCraft — Live Event Backstage Coordination</title>
+  <!-- Tailwind CSS -->
+  <link rel="stylesheet" href="tw.css">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+</head>
+<body class="min-h-screen bg-[#F4F6F9] text-[#0F172A] font-sans antialiased overflow-x-hidden selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- ==================== LOGIN VIEW ==================== -->
+  <main id="loginView" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-tr from-slate-200/70 via-[#F4F6F9] to-teal-50/80">
+    <section class="w-full max-w-[420px] bg-white border border-slate-200 rounded-2xl p-6 sm:p-9 shadow-md">
+      <!-- Brand Badge with Custom CueCraft SVG Logo -->
+      <div class="inline-flex items-center gap-3 mb-5">
+        <svg class="w-11 h-11 shrink-0 shadow-sm rounded-xl" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CueCraft Logo">
+          <defs>
+            <linearGradient id="ccGradLogin" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0F766E" />
+              <stop offset="100%" stop-color="#059669" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="12" fill="url(#ccGradLogin)" />
+          <!-- Stage Spotlight Beam -->
+          <path d="M13 13L35 24L13 35V28.5L22.5 24L13 19.5V13Z" fill="#FFFFFF" />
+          <!-- Live GO Cue Beacon Dot -->
+          <circle cx="34.5" cy="14.5" r="3.5" fill="#A7F3D0" />
+        </svg>
+        <div>
+          <span class="block text-xl font-extrabold tracking-tight text-slate-900 leading-none">CueCraft</span>
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#0F766E] mt-1">Show Control System</span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl font-bold text-slate-900 tracking-tight mb-1">Sign in to your station</h1>
+      <p class="text-sm text-slate-500 mb-6">Live Event Backstage Coordination &amp; Show Management</p>
+
+      <!-- Inline Error Alert -->
+      <div id="loginError" class="hidden mb-4 px-3.5 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="space-y-4" autocomplete="on">
+        <div>
+          <label for="loginEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
+          <input
+            type="email"
+            id="loginEmail"
+            required
+            placeholder="name@cuecraft.edu"
+            class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl sm:rounded-lg border border-slate-300 text-base sm:text-sm text-slate-900 bg-white focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-teal-500/20 transition"
+          />
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+          <input
+            type="password"
+            id="loginPassword"
+            required
+            placeholder="Enter your password"
+            class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl sm:rounded-lg border border-slate-300 text-base sm:text-sm text-slate-900 bg-white focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-teal-500/20 transition"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full min-h-[48px] py-3 px-4 rounded-xl sm:rounded-lg bg-[#0F766E] hover:bg-[#0D5C56] active:scale-[0.99] text-white font-semibold text-base sm:text-sm shadow-sm transition cursor-pointer touch-manipulation"
+        >
+          Sign In
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appView" class="hidden min-h-screen flex flex-col">
+    <!-- Top Navigation Bar (Phone-Optimized Two-Row Mobile / Single-Row Desktop) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-[1240px] mx-auto px-3.5 sm:px-5 py-2.5 sm:py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-3">
+        <!-- Row 1 on Phone: Brand + Status + User + Logout -->
+        <div class="flex items-center justify-between gap-2 md:contents">
+          <div class="flex items-center gap-2 sm:gap-2.5 md:order-1">
+            <svg class="w-8 h-8 shrink-0 rounded-lg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CueCraft Logo">
+              <defs>
+                <linearGradient id="ccGradNav" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0F766E" />
+                  <stop offset="100%" stop-color="#059669" />
+                </linearGradient>
+              </defs>
+              <rect width="48" height="48" rx="12" fill="url(#ccGradNav)" />
+              <path d="M13 13L35 24L13 35V28.5L22.5 24L13 19.5V13Z" fill="#FFFFFF" />
+              <circle cx="34.5" cy="14.5" r="3.5" fill="#A7F3D0" />
+            </svg>
+            <span class="font-extrabold text-base tracking-tight text-slate-900">CueCraft</span>
+            <span class="inline-flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+              Live
+            </span>
+          </div>
+
+          <!-- Right: Live Sync Pill, User Chip, Log Out -->
+          <div class="flex items-center gap-2 sm:gap-3 md:order-3">
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+              Live Sync
+            </span>
+
+            <div class="flex items-center gap-2 px-2 sm:px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+              <div id="headerUserAvatar" class="w-7 h-7 rounded-full bg-[#0F766E] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                D
+              </div>
+              <div class="leading-tight max-w-[96px] sm:max-w-none truncate">
+                <div id="headerUserName" class="text-xs font-bold text-slate-900 truncate">Dishan</div>
+                <div id="headerUserRole" class="text-[10px] sm:text-[11px] text-slate-500 truncate">Stage Manager</div>
+              </div>
+            </div>
+
+            <button
+              id="btnLogout"
+              class="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-semibold text-slate-700 transition cursor-pointer touch-manipulation"
+            >
+              Log Out
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2 on Phone: Full-Width Event Selector + New Event -->
+        <div class="flex items-center gap-2 w-full md:w-auto md:order-2 md:mr-auto md:ml-3">
+          <select
+            id="eventSelector"
+            aria-label="Select Event"
+            class="flex-1 min-w-0 min-h-[40px] md:min-h-0 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#0F766E] truncate"
+          ></select>
+          <button
+            id="btnNewEvent"
+            class="hidden shrink-0 min-h-[40px] md:min-h-0 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-semibold text-slate-700 transition cursor-pointer touch-manipulation"
+          >
+            + Event
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workspace Container -->
+    <main id="mainWorkspace" class="flex-1 w-full mx-auto px-3.5 sm:px-5 py-4 sm:py-6 pb-24 md:pb-16"></main>
+
+    <!-- Mobile Bottom Navigation Bar (Stage Manager Only, Shown on Phones) -->
+    <nav id="mobileBottomNav" class="hidden md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-1 pt-1 pb-2 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"></nav>
+  </div>
+
+  <!-- Modal Root (Bottom Sheet on Phone, Centered Dialog on Desktop) -->
+  <div id="modalRoot" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4"></div>
+
+  <!-- Toast Notifications (Positioned Above Mobile Nav) -->
+  <div id="toastStack" class="fixed bottom-20 md:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-xs pointer-events-none"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * CUECRAFT PRODUCTION — LIVE EVENT BACKSTAGE COORDINATION & SHOW MANAGEMENT
+     * Strict Email/Password Auth | sessionStorage per-tab | localStorage Sync
+     * ============================================================================
+     */
+
+    const CONFIG = {
+      POLL_INTERVAL_MS: 5000,
+      STORAGE_KEY: 'cuecraft_prod_db_v3',
+      SESSION_KEY: 'cuecraft_prod_session_v3',
+      ROLE_LABELS: {
+        STAGE_MANAGER: 'Stage Manager',
+        PERFORMER: 'Performer',
+        TECHNICAL_CREW: 'Technical Crew',
+      },
+    };
+
+    const Engine = {
+      getLiveElapsedSeconds(act) {
+        if (!act) return 0;
+        let secs = act.elapsed_seconds || 0;
+        if (act.status === 'RUNNING' && act.last_resumed_at) {
+          secs += Math.floor((Date.now() - new Date(act.last_resumed_at).getTime()) / 1000);
+        }
+        return Math.max(0, secs);
+      },
+
+      formatDuration(seconds) {
+        const abs = Math.max(0, Math.floor(seconds));
+        const mins = Math.floor(abs / 60);
+        const secs = abs % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      },
+
+      formatTime(isoString) {
+        if (!isoString) return '—';
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return '—';
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      },
+
+      formatDateTime(isoString) {
+        if (!isoString) return '—';
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return '—';
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      },
+
+      recalculateSchedule(db, eventId) {
+        const ev = db.events.find(e => e.event_id === eventId);
+        if (!ev) return;
+
+        const eventActs = db.acts
+          .filter(a => a.event_id === eventId)
+          .sort((a, b) => a.order_no - b.order_no);
+
+        let cursor = new Date(ev.event_date + 'T' + ev.start_time + ':00').getTime();
+        if (isNaN(cursor)) cursor = Date.now();
+
+        for (const act of eventActs) {
+          if (act.status === 'SKIPPED') continue;
+
+          if (act.status === 'FINISHED') {
+            const endMs = act.actual_end
+              ? new Date(act.actual_end).getTime()
+              : cursor + act.duration * 60000;
+            cursor = endMs + (act.buffer_time || 0) * 60000;
+          } else if (act.status === 'RUNNING' || act.status === 'HOLD') {
+            const elapsedSec = this.getLiveElapsedSeconds(act);
+            const plannedSec = act.duration * 60;
+            const remainingSec = Math.max(0, plannedSec - elapsedSec);
+            const projectedEnd = Date.now() + remainingSec * 1000;
+            cursor = projectedEnd + (act.buffer_time || 0) * 60000;
+          } else {
+            act.estimated_start = new Date(cursor).toISOString();
+            cursor = cursor + (act.duration + (act.buffer_time || 0)) * 60000;
+          }
+        }
+      },
+
+      exportCSV(eventObj, acts, logs) {
+        const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+        const rows = [];
+
+        rows.push(['CUECRAFT SHOW REPORT', eventObj ? eventObj.title : 'Event', eventObj ? eventObj.event_date : '']);
+        rows.push([]);
+        rows.push(['RUN OF SHOW SUMMARY']);
+        rows.push(['Order', 'Act Title', 'Status', 'Planned (min)', 'Buffer (min)', 'Est. Start', 'Actual Start', 'Actual End', 'Elapsed (mm:ss)']);
+
+        acts.forEach(a => {
+          rows.push([
+            a.order_no,
+            a.title,
+            a.status,
+            a.duration,
+            a.buffer_time,
+            this.formatTime(a.estimated_start),
+            this.formatTime(a.actual_start),
+            this.formatTime(a.actual_end),
+            this.formatDuration(this.getLiveElapsedSeconds(a)),
+          ]);
+        });
+
+        rows.push([]);
+        rows.push(['CHRONOLOGICAL SHOW LOG']);
+        rows.push(['Timestamp', 'Actor', 'Action', 'Details']);
+
+        logs.forEach(l => {
+          rows.push([
+            this.formatDateTime(l.created_at),
+            l.actor_name || 'System',
+            l.action,
+            l.details,
+          ]);
+        });
+
+        const csv = rows.map(r => r.map(esc).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        const slug = (eventObj ? eventObj.title : 'cuecraft').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        link.download = slug + '-report.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      },
+    };
+
+    // ===== FRONT END -> BACK END CONNECTION =====
+    function api(path, body) {
+      const x = new XMLHttpRequest();
+      x.open('POST', '/api/' + path, false);
+      x.setRequestHeader('Content-Type', 'application/json');
+      x.setRequestHeader('Authorization', 'Bearer ' + sessionStorage.getItem('cc_token'));
+      x.send(JSON.stringify(body));
+      const data = JSON.parse(x.responseText);
+      if (x.status === 401 && path !== 'login') { sessionStorage.clear(); location.reload(); }
+      if (x.status >= 400) throw new Error(data.error);
+      return data;
+    }
+    const Store = {
+      getSession: () => JSON.parse(sessionStorage.getItem(CONFIG.SESSION_KEY) || 'null'),
+      setSession: u => u ? sessionStorage.setItem(CONFIG.SESSION_KEY, JSON.stringify(u)) : sessionStorage.removeItem(CONFIG.SESSION_KEY),
+      login(email, password) {
+        const d = api('login', { email, password });
+        sessionStorage.setItem('cc_token', d.token);
+        this.setSession(d.user);
+        return d.user;
+      },
+      logout() { this.setSession(null); sessionStorage.removeItem('cc_token'); },
+    };
+    ['getState','createEvent','createMember','updateMember','deleteMember','createAct','updateAct','deleteAct','reorderAct','actAction','setReadiness','sendCue','acknowledgeCue']
+      .forEach(m => Store[m] = (...args) => api(m, { args }).result);
+
+    // ==================== HTML ESCAPE HELPER ====================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function statusBadge(status) {
+      const map = {
+        RUNNING: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        HOLD: 'bg-amber-50 text-amber-700 border-amber-200',
+        UPCOMING: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        FINISHED: 'bg-slate-100 text-slate-600 border-slate-200',
+        SKIPPED: 'bg-rose-50 text-rose-700 border-rose-200',
+      };
+      const cls = map[status] || 'bg-slate-100 text-slate-600 border-slate-200';
+      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ' + cls + '">' + esc(status) + '</span>';
+    }
+
+    // ==================== STAGE MANAGER CONSOLE ====================
+    const ManagerView = {
+      activeTab: 'live',
+      logFilter: 'ALL',
+
+      render(container, state, app) {
+        const acts = state.acts || [];
+        const users = state.users || [];
+        const activeAct = acts.find(a => a.status === 'RUNNING' || a.status === 'HOLD');
+        const nextAct = acts.find(a => a.status === 'UPCOMING');
+        const focusAct = activeAct || nextAct;
+
+        const tabs = [
+          {
+            id: 'live',
+            label: 'Live Control',
+            shortLabel: 'Live',
+            icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg>',
+          },
+          {
+            id: 'schedule',
+            label: 'Run of Show (' + acts.length + ')',
+            shortLabel: 'Show',
+            icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>',
+          },
+          {
+            id: 'readiness',
+            label: 'Team Readiness & Cues',
+            shortLabel: 'Cues',
+            icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+          },
+          {
+            id: 'team',
+            label: 'Team Management (' + users.length + ')',
+            shortLabel: 'Team',
+            icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>',
+          },
+          {
+            id: 'logs',
+            label: 'Show Log & Export',
+            shortLabel: 'Logs',
+            icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+          },
+        ];
+
+        // Desktop Tabs (hidden on phones, replaced by fixed bottom bar)
+        container.innerHTML =
+          '<div class="hidden md:flex gap-1.5 border-b border-slate-200 mb-6 overflow-x-auto">' +
+          tabs.map(t =>
+            '<button data-tab="' + t.id + '" class="px-4 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition cursor-pointer ' +
+            (this.activeTab === t.id
+              ? 'border-[#0F766E] text-[#0F766E]'
+              : 'border-transparent text-slate-500 hover:text-slate-900') +
+            '">' + t.label + '</button>'
+          ).join('') +
+          '</div><div id="managerTabContent"></div>';
+
+        // Populate Mobile Bottom Navigation Bar
+        const mobileNav = document.getElementById('mobileBottomNav');
+        if (mobileNav) {
+          mobileNav.classList.remove('hidden');
+          mobileNav.innerHTML =
+            '<div class="grid grid-cols-5 gap-1 max-w-md mx-auto">' +
+            tabs.map(t => {
+              const isActive = this.activeTab === t.id;
+              return '<button data-mobile-tab="' + t.id + '" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition cursor-pointer touch-manipulation ' +
+                (isActive ? 'text-[#0F766E] bg-teal-50/80' : 'text-slate-500 hover:text-slate-800') + '">' +
+                t.icon +
+                '<span class="text-[11px] font-semibold mt-0.5 leading-none">' + t.shortLabel + '</span>' +
+              '</button>';
+            }).join('') +
+            '</div>';
+
+          mobileNav.querySelectorAll('[data-mobile-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              this.activeTab = btn.dataset.mobileTab;
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              this.render(container, state, app);
+            });
+          });
+        }
+
+        container.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.activeTab = btn.dataset.tab;
+            this.render(container, state, app);
+          });
+        });
+
+        const tabRoot = container.querySelector('#managerTabContent');
+        if (this.activeTab === 'live') this.renderLiveTab(tabRoot, state, activeAct, nextAct, focusAct, app);
+        else if (this.activeTab === 'schedule') this.renderScheduleTab(tabRoot, state, app);
+        else if (this.activeTab === 'readiness') this.renderReadinessTab(tabRoot, state);
+        else if (this.activeTab === 'team') this.renderTeamTab(tabRoot, state, app);
+        else if (this.activeTab === 'logs') this.renderLogsTab(tabRoot, state, app);
+      },
+
+      renderLiveTab(root, state, activeAct, nextAct, focusAct, app) {
+        const elapsed = activeAct ? Engine.getLiveElapsedSeconds(activeAct) : 0;
+        const plannedSec = activeAct ? activeAct.duration * 60 : 0;
+        const isOvertime = activeAct && elapsed > plannedSec;
+
+        const crewUsers = state.users.filter(u => u.role !== 'STAGE_MANAGER');
+        const focusAssignments = focusAct
+          ? state.assignments.filter(a => a.act_id === focusAct.act_id)
+          : [];
+        const cueTargetAct = nextAct || activeAct;
+
+        const eyebrowText = activeAct ? 'Currently On Stage' : 'Stage Idle — Ready to Start';
+        const titleText = activeAct
+          ? esc(activeAct.title)
+          : (nextAct ? 'Up Next: ' + esc(nextAct.title) : 'All Acts Completed');
+
+        let subBadges = '';
+        if (activeAct) subBadges += statusBadge(activeAct.status);
+        if (nextAct && activeAct) {
+          subBadges += '<span class="text-xs sm:text-sm text-slate-500">Next: <strong class="text-slate-800">' + esc(nextAct.title) + '</strong> &bull; Est. ' + Engine.formatTime(nextAct.estimated_start) + '</span>';
+        }
+        if (!activeAct && nextAct) {
+          subBadges += '<span class="text-xs sm:text-sm text-slate-500">Planned duration: ' + nextAct.duration + 'm &bull; Est. Start: ' + Engine.formatTime(nextAct.estimated_start) + '</span>';
+        }
+
+        const readinessHtml = focusAssignments.length
+          ? '<div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">' +
+            focusAssignments.map(as => {
+              const u = state.users.find(x => x.user_id === as.user_id);
+              if (!u) return '';
+              const isReady = as.readiness === 'READY';
+              return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col gap-1.5">' +
+                '<div class="text-sm font-bold text-slate-900 truncate">' + esc(u.name) + '</div>' +
+                '<div class="text-xs text-slate-500 truncate">' + esc(u.department) + '</div>' +
+                '<div>' +
+                (isReady
+                  ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Ready</span>'
+                  : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">✗ Not Ready</span>') +
+                '</div></div>';
+            }).join('') +
+            '</div>'
+          : '<div class="text-center py-8 text-sm text-slate-400">No performers or crew assigned to this act yet.</div>';
+
+        const actOptions = state.acts
+          .filter(a => a.status !== 'FINISHED' && a.status !== 'SKIPPED')
+          .map(a =>
+            '<option value="' + a.act_id + '" ' + (cueTargetAct && a.act_id === cueTargetAct.act_id ? 'selected' : '') + '>' +
+            '#' + a.order_no + ' ' + esc(a.title) + ' (' + a.status + ')' +
+            '</option>'
+          ).join('') || '<option value="">No active/upcoming acts</option>';
+
+        const recipientOptions = crewUsers
+          .map(u => '<option value="' + u.user_id + '">' + esc(u.name) + ' — ' + esc(u.department) + '</option>')
+          .join('');
+
+        root.innerHTML =
+          '<div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm mb-4 sm:mb-5">' +
+            '<div class="flex flex-wrap justify-between items-start gap-4 mb-4 sm:mb-5">' +
+              '<div class="min-w-0">' +
+                '<div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">' + eyebrowText + '</div>' +
+                '<h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">' + titleText + '</h2>' +
+                '<div class="mt-2 flex flex-wrap items-center gap-2">' + subBadges + '</div>' +
+              '</div>' +
+              '<div id="liveTimerBox" class="w-full sm:w-auto flex sm:block items-center justify-between sm:text-right px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl border ' +
+                (isOvertime ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200') + ' min-w-[180px]">' +
+                '<div id="liveTimerDisplay" class="text-3xl font-extrabold tabular-nums leading-none ' +
+                  (isOvertime ? 'text-rose-600' : 'text-slate-900') + '">' +
+                  (activeAct ? Engine.formatDuration(elapsed) : '00:00') +
+                '</div>' +
+                '<div id="liveTimerMeta" class="text-xs text-slate-500 sm:mt-1.5">' +
+                  (activeAct ? ('Planned: ' + activeAct.duration + ':00' + (isOvertime ? ' (OVERTIME)' : '')) : 'No active timer') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 pt-4 border-t border-slate-200">' +
+              '<button id="btnStartAct" ' + (activeAct || !nextAct ? 'disabled' : '') + ' class="col-span-2 sm:col-span-1 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold transition cursor-pointer touch-manipulation">Start Next Act</button>' +
+              '<button id="btnHoldAct" ' + (!activeAct || activeAct.status !== 'RUNNING' ? 'disabled' : '') + ' class="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold transition cursor-pointer touch-manipulation">Hold</button>' +
+              '<button id="btnResumeAct" ' + (!activeAct || activeAct.status !== 'HOLD' ? 'disabled' : '') + ' class="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-[#0F766E] hover:bg-[#0D5C56] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold transition cursor-pointer touch-manipulation">Resume</button>' +
+              '<button id="btnFinishAct" ' + (!activeAct ? 'disabled' : '') + ' class="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 text-sm font-semibold transition cursor-pointer touch-manipulation">Finish Act</button>' +
+              '<button id="btnSkipAct" ' + (!focusAct ? 'disabled' : '') + ' class="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold transition cursor-pointer touch-manipulation">Skip ' + (activeAct ? 'Current' : 'Next') + '</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">' +
+            '<div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">' +
+              '<div class="mb-3.5 sm:mb-4">' +
+                '<h3 class="text-base font-bold text-slate-900">Readiness Check</h3>' +
+                '<p class="text-xs text-slate-500">' + (focusAct ? 'For "' + esc(focusAct.title) + '"' : 'No upcoming act') + '</p>' +
+              '</div>' +
+              readinessHtml +
+            '</div>' +
+
+            '<div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">' +
+              '<div class="mb-3.5 sm:mb-4">' +
+                '<h3 class="text-base font-bold text-slate-900">Dispatch Backstage Cue</h3>' +
+                '<p class="text-xs text-slate-500">Send Standby or GO cues to performers &amp; technical crew</p>' +
+              '</div>' +
+              '<div class="space-y-3.5">' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold text-slate-700 mb-1">Target Act</label>' +
+                  '<select id="cueActSelect" class="w-full min-h-[42px] px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:border-[#0F766E]">' +
+                    actOptions +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold text-slate-700 mb-1">Recipient</label>' +
+                  '<select id="cueRecipientSelect" class="w-full min-h-[42px] px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:border-[#0F766E]">' +
+                    '<option value="ALL">All Assigned Team Members</option>' +
+                    recipientOptions +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold text-slate-700 mb-1">Cue Note (Optional)</label>' +
+                  '<input type="text" id="cueMessageInput" placeholder="e.g., Stage left entrance in 60 seconds" class="w-full min-h-[42px] px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm bg-white focus:outline-none focus:border-[#0F766E]" />' +
+                '</div>' +
+                '<div class="grid grid-cols-2 gap-2.5 pt-1">' +
+                  '<button id="btnSendStandby" ' + (!cueTargetAct ? 'disabled' : '') + ' class="w-full min-h-[46px] py-2.5 px-3 rounded-xl sm:rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white text-sm font-semibold transition cursor-pointer touch-manipulation">Send STANDBY</button>' +
+                  '<button id="btnSendGo" ' + (!cueTargetAct ? 'disabled' : '') + ' class="w-full min-h-[46px] py-2.5 px-3 rounded-xl sm:rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-sm font-semibold transition cursor-pointer touch-manipulation">Send GO</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        const bindAction = (id, actObj, action) => {
+          const el = root.querySelector(id);
+          if (el && actObj) {
+            el.addEventListener('click', () => {
+              try {
+                Store.actAction(actObj.act_id, action, app.user);
+                app.toast('Act ' + action.toLowerCase() + 'ed', 'success');
+                app.refresh();
+              } catch (err) {
+                app.toast(err.message, 'error');
+              }
+            });
+          }
+        };
+
+        bindAction('#btnStartAct', nextAct, 'START');
+        bindAction('#btnHoldAct', activeAct, 'HOLD');
+        bindAction('#btnResumeAct', activeAct, 'RESUME');
+        bindAction('#btnFinishAct', activeAct, 'FINISH');
+        bindAction('#btnSkipAct', focusAct, 'SKIP');
+
+        const dispatchCue = (type) => {
+          const actId = Number(root.querySelector('#cueActSelect').value);
+          const recVal = root.querySelector('#cueRecipientSelect').value;
+          const msg = root.querySelector('#cueMessageInput').value;
+          if (!actId) return app.toast('Select an act first', 'error');
+          try {
+            Store.sendCue(
+              {
+                act_id: actId,
+                target_user_ids: recVal === 'ALL' ? [] : [Number(recVal)],
+                type,
+                message: msg,
+              },
+              app.user
+            );
+            root.querySelector('#cueMessageInput').value = '';
+            app.toast(type + ' cue sent', 'success');
+            app.refresh();
+          } catch (err) {
+            app.toast(err.message, 'error');
+          }
+        };
+
+        root.querySelector('#btnSendStandby')?.addEventListener('click', () => dispatchCue('STANDBY'));
+        root.querySelector('#btnSendGo')?.addEventListener('click', () => dispatchCue('GO'));
+      },
+
+      renderScheduleTab(root, state, app) {
+        const acts = state.acts || [];
+
+        const rowsHtml = acts.length
+          ? acts.map((act, idx) => {
+              const assignedNames = state.assignments
+                .filter(a => a.act_id === act.act_id)
+                .map(a => (state.users.find(u => u.user_id === a.user_id) || {}).name)
+                .filter(Boolean);
+              const canReorder = act.status === 'UPCOMING';
+              const canMoveUp = canReorder && idx > 0 && acts[idx - 1].status === 'UPCOMING';
+              const canMoveDown = canReorder && idx < acts.length - 1 && acts[idx + 1].status === 'UPCOMING';
+
+              return '<tr class="hover:bg-slate-50/70">' +
+                '<td class="px-3.5 py-3 font-bold text-slate-700">' + act.order_no + '</td>' +
+                '<td class="px-3.5 py-3 font-bold text-slate-900">' + esc(act.title) + '</td>' +
+                '<td class="px-3.5 py-3 text-slate-700">' + act.duration + 'm <span class="text-xs text-slate-400">(+' + act.buffer_time + 'm buf)</span></td>' +
+                '<td class="px-3.5 py-3 text-slate-700">' +
+                  (act.actual_start
+                    ? ('<strong>' + Engine.formatTime(act.actual_start) + '</strong> <span class="text-xs text-slate-400">(actual)</span>')
+                    : Engine.formatTime(act.estimated_start)) +
+                '</td>' +
+                '<td class="px-3.5 py-3 text-slate-600">' +
+                  (assignedNames.length ? esc(assignedNames.join(', ')) : '<span class="text-slate-400">Unassigned</span>') +
+                '</td>' +
+                '<td class="px-3.5 py-3">' + statusBadge(act.status) + '</td>' +
+                '<td class="px-3.5 py-3">' +
+                  '<div class="flex flex-wrap gap-1.5">' +
+                    (act.status === 'UPCOMING'
+                      ? '<button data-start="' + act.act_id + '" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Start</button>'
+                      : '') +
+                    '<button data-up="' + act.act_id + '" ' + (!canMoveUp ? 'disabled' : '') + ' class="px-2 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-35 text-xs font-semibold cursor-pointer">&uarr;</button>' +
+                    '<button data-down="' + act.act_id + '" ' + (!canMoveDown ? 'disabled' : '') + ' class="px-2 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-35 text-xs font-semibold cursor-pointer">&darr;</button>' +
+                    '<button data-edit="' + act.act_id + '" class="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold cursor-pointer">Edit</button>' +
+                    '<button data-del="' + act.act_id + '" ' + (act.status === 'RUNNING' || act.status === 'HOLD' ? 'disabled' : '') + ' class="px-2.5 py-1 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-35 text-xs font-semibold cursor-pointer">Delete</button>' +
+                  '</div>' +
+                '</td>' +
+              '</tr>';
+            }).join('')
+          : '<tr><td colspan="7" class="text-center py-8 text-slate-400">No acts scheduled yet. Click "+ Add Act" to build your run of show.</td></tr>';
+
+        // Phone-optimized Act Cards
+        const mobileCardsHtml = acts.length
+          ? acts.map((act, idx) => {
+              const assignedNames = state.assignments
+                .filter(a => a.act_id === act.act_id)
+                .map(a => (state.users.find(u => u.user_id === a.user_id) || {}).name)
+                .filter(Boolean);
+              const canReorder = act.status === 'UPCOMING';
+              const canMoveUp = canReorder && idx > 0 && acts[idx - 1].status === 'UPCOMING';
+              const canMoveDown = canReorder && idx < acts.length - 1 && acts[idx + 1].status === 'UPCOMING';
+
+              return '<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60 space-y-2.5">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<div class="min-w-0">' +
+                    '<div class="font-bold text-slate-900 text-sm">#' + act.order_no + ' ' + esc(act.title) + '</div>' +
+                    '<div class="text-xs text-slate-500 mt-0.5">' +
+                      (act.actual_start ? ('Actual: ' + Engine.formatTime(act.actual_start)) : ('Est: ' + Engine.formatTime(act.estimated_start))) +
+                      ' &bull; ' + act.duration + 'm (+' + act.buffer_time + 'm buf)' +
+                    '</div>' +
+                  '</div>' +
+                  statusBadge(act.status) +
+                '</div>' +
+                '<div class="text-xs text-slate-600"><span class="font-semibold text-slate-700">Team:</span> ' +
+                  (assignedNames.length ? esc(assignedNames.join(', ')) : '<span class="text-slate-400">Unassigned</span>') +
+                '</div>' +
+                '<div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200/80">' +
+                  (act.status === 'UPCOMING'
+                    ? '<button data-start="' + act.act_id + '" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer touch-manipulation">Start</button>'
+                    : '') +
+                  '<button data-up="' + act.act_id + '" ' + (!canMoveUp ? 'disabled' : '') + ' class="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white disabled:opacity-35 text-xs font-semibold cursor-pointer touch-manipulation">&uarr;</button>' +
+                  '<button data-down="' + act.act_id + '" ' + (!canMoveDown ? 'disabled' : '') + ' class="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white disabled:opacity-35 text-xs font-semibold cursor-pointer touch-manipulation">&darr;</button>' +
+                  '<button data-edit="' + act.act_id + '" class="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 cursor-pointer touch-manipulation">Edit</button>' +
+                  '<button data-del="' + act.act_id + '" ' + (act.status === 'RUNNING' || act.status === 'HOLD' ? 'disabled' : '') + ' class="min-h-[38px] px-3 py-1.5 rounded-lg text-rose-600 bg-rose-50/60 disabled:opacity-35 text-xs font-semibold cursor-pointer touch-manipulation ml-auto">Delete</button>' +
+                '</div>' +
+              '</div>';
+            }).join('')
+          : '<div class="text-center py-8 text-sm text-slate-400">No acts scheduled yet. Tap "+ Add Act" to build your run of show.</div>';
+
+        root.innerHTML =
+          '<div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">' +
+            '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
+              '<div>' +
+                '<h3 class="text-base font-bold text-slate-900">Run of Show Schedule</h3>' +
+                '<p class="text-xs text-slate-500">Estimated start times update automatically whenever timing or order changes.</p>' +
+              '</div>' +
+              '<button id="btnAddActModal" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D5C56] text-white text-xs sm:text-sm font-semibold transition cursor-pointer touch-manipulation">+ Add Act</button>' +
+            '</div>' +
+
+            '<div class="md:hidden space-y-3">' + mobileCardsHtml + '</div>' +
+
+            '<div class="hidden md:block overflow-x-auto">' +
+              '<table class="w-full text-left border-collapse text-sm">' +
+                '<thead>' +
+                  '<tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">' +
+                    '<th class="px-3.5 py-2.5">#</th>' +
+                    '<th class="px-3.5 py-2.5">Act Title</th>' +
+                    '<th class="px-3.5 py-2.5">Duration / Buffer</th>' +
+                    '<th class="px-3.5 py-2.5">Est. Start</th>' +
+                    '<th class="px-3.5 py-2.5">Assigned Team</th>' +
+                    '<th class="px-3.5 py-2.5">Status</th>' +
+                    '<th class="px-3.5 py-2.5">Actions</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody class="divide-y divide-slate-200">' + rowsHtml + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>';
+
+        root.querySelector('#btnAddActModal').addEventListener('click', () => app.openActModal(null));
+
+        root.querySelectorAll('[data-start]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            try {
+              Store.actAction(Number(btn.dataset.start), 'START', app.user);
+              app.toast('Act started', 'success');
+              app.refresh();
+            } catch (err) { app.toast(err.message, 'error'); }
+          });
+        });
+
+        root.querySelectorAll('[data-up]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            try {
+              Store.reorderAct(Number(btn.dataset.up), 'up', app.user);
+              app.refresh();
+            } catch (err) { app.toast(err.message, 'error'); }
+          });
+        });
+
+        root.querySelectorAll('[data-down]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            try {
+              Store.reorderAct(Number(btn.dataset.down), 'down', app.user);
+              app.refresh();
+            } catch (err) { app.toast(err.message, 'error'); }
+          });
+        });
+
+        root.querySelectorAll('[data-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = state.acts.find(a => a.act_id === Number(btn.dataset.edit));
+            if (act) app.openActModal(act);
+          });
+        });
+
+        root.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = state.acts.find(a => a.act_id === Number(btn.dataset.del));
+            if (!act) return;
+            app.openConfirmModal(
+              'Remove Act',
+              'Are you sure you want to remove "' + act.title + '" from the schedule?',
+              () => {
+                try {
+                  Store.deleteAct(act.act_id, app.user);
+                  app.toast('Act removed', 'success');
+                  app.refresh();
+                } catch (err) { app.toast(err.message, 'error'); }
+              }
+            );
+          });
+        });
+      },
+
+      renderReadinessTab(root, state) {
+        const eventActIds = new Set(state.acts.map(a => a.act_id));
+        const eventCues = state.cues.filter(c => eventActIds.has(c.act_id));
+
+        const matrixRows = state.acts.map(act => {
+          const assigns = state.assignments.filter(a => a.act_id === act.act_id);
+          const badges = assigns.length
+            ? assigns.map(as => {
+                const u = state.users.find(x => x.user_id === as.user_id);
+                if (!u) return '';
+                const ok = as.readiness === 'READY';
+                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ' +
+                  (ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200') + '">' +
+                  esc(u.name) + ': ' + (ok ? 'Ready' : 'Not Ready') +
+                  '</span>';
+              }).join('')
+            : '<span class="text-xs text-slate-400">None assigned</span>';
+
+          return '<tr>' +
+            '<td class="px-3.5 py-3 font-bold text-slate-900">#' + act.order_no + ' ' + esc(act.title) + '</td>' +
+            '<td class="px-3.5 py-3 text-slate-600">' + Engine.formatTime(act.estimated_start) + '</td>' +
+            '<td class="px-3.5 py-3"><div class="flex flex-wrap gap-1.5">' + badges + '</div></td>' +
+          '</tr>';
+        }).join('');
+
+        const mobileMatrixCards = state.acts.map(act => {
+          const assigns = state.assignments.filter(a => a.act_id === act.act_id);
+          const badges = assigns.length
+            ? assigns.map(as => {
+                const u = state.users.find(x => x.user_id === as.user_id);
+                if (!u) return '';
+                const ok = as.readiness === 'READY';
+                return '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ' +
+                  (ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200') + '">' +
+                  esc(u.name) + ': ' + (ok ? 'Ready' : 'Not Ready') +
+                  '</span>';
+              }).join('')
+            : '<span class="text-xs text-slate-400">None assigned</span>';
+
+          return '<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60">' +
+            '<div class="flex justify-between items-center gap-2 mb-2">' +
+              '<div class="font-bold text-slate-900 text-sm">#' + act.order_no + ' ' + esc(act.title) + '</div>' +
+              '<span class="text-xs font-semibold text-slate-500 shrink-0">' + Engine.formatTime(act.estimated_start) + '</span>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1.5">' + badges + '</div>' +
+          '</div>';
+        }).join('');
+
+        const cueRows = eventCues.length
+          ? eventCues.map(c => {
+              const u = state.users.find(x => x.user_id === c.user_id);
+              const a = state.acts.find(x => x.act_id === c.act_id);
+              return '<tr>' +
+                '<td class="px-3.5 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ' +
+                  (c.type === 'GO' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200') + '">' +
+                  esc(c.type) + '</span></td>' +
+                '<td class="px-3.5 py-3 font-bold text-slate-900">' + esc(u ? u.name : 'Unknown') + '</td>' +
+                '<td class="px-3.5 py-3 text-slate-600">' + esc(a ? a.title : '—') + '</td>' +
+                '<td class="px-3.5 py-3 text-slate-700">' + esc(c.message) + '</td>' +
+                '<td class="px-3.5 py-3 text-slate-500 whitespace-nowrap">' + Engine.formatDateTime(c.sent_at) + '</td>' +
+                '<td class="px-3.5 py-3">' +
+                  (c.acknowledged_at
+                    ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Ack at ' + Engine.formatDateTime(c.acknowledged_at) + '</span>'
+                    : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>') +
+                '</td>' +
+              '</tr>';
+            }).join('')
+          : '<tr><td colspan="6" class="text-center py-8 text-slate-400">No cues have been sent for this event yet.</td></tr>';
+
+        const mobileCueCards = eventCues.length
+          ? eventCues.map(c => {
+              const u = state.users.find(x => x.user_id === c.user_id);
+              const a = state.acts.find(x => x.act_id === c.act_id);
+              return '<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60 space-y-1.5">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ' +
+                      (c.type === 'GO' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200') + '">' +
+                      esc(c.type) + '</span>' +
+                    '<span class="font-bold text-sm text-slate-900">' + esc(u ? u.name : 'Unknown') + '</span>' +
+                  '</div>' +
+                  '<span class="text-[11px] text-slate-400">' + Engine.formatDateTime(c.sent_at) + '</span>' +
+                '</div>' +
+                '<div class="text-xs text-slate-700">' + esc(c.message) + '</div>' +
+                '<div class="flex items-center justify-between gap-2 pt-1">' +
+                  '<span class="text-[11px] text-slate-500 truncate">' + esc(a ? a.title : '—') + '</span>' +
+                  (c.acknowledged_at
+                    ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Ack ' + Engine.formatDateTime(c.acknowledged_at) + '</span>'
+                    : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">Pending</span>') +
+                '</div>' +
+              '</div>';
+            }).join('')
+          : '<div class="text-center py-6 text-sm text-slate-400">No cues have been sent for this event yet.</div>';
+
+        root.innerHTML =
+          '<div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm mb-4 sm:mb-5">' +
+            '<div class="mb-3.5 sm:mb-4">' +
+              '<h3 class="text-base font-bold text-slate-900">Act-by-Act Readiness Matrix</h3>' +
+              '<p class="text-xs text-slate-500">Real-time status reported by performers and technical crew</p>' +
+            '</div>' +
+            '<div class="md:hidden space-y-2.5">' + mobileMatrixCards + '</div>' +
+            '<div class="hidden md:block overflow-x-auto">' +
+              '<table class="w-full text-left border-collapse text-sm">' +
+                '<thead>' +
+                  '<tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">' +
+                    '<th class="px-3.5 py-2.5">Act</th>' +
+                    '<th class="px-3.5 py-2.5">Est. Start</th>' +
+                    '<th class="px-3.5 py-2.5">Assigned Team Status</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody class="divide-y divide-slate-200">' + matrixRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">' +
+            '<div class="mb-3.5 sm:mb-4">' +
+              '<h3 class="text-base font-bold text-slate-900">Dispatched Cues &amp; Confirmations</h3>' +
+              '<p class="text-xs text-slate-500">Tracks when each cue was sent and acknowledged</p>' +
+            '</div>' +
+            '<div class="md:hidden space-y-2.5">' + mobileCueCards + '</div>' +
+            '<div class="hidden md:block overflow-x-auto">' +
+              '<table class="w-full text-left border-collapse text-sm">' +
+                '<thead>' +
+                  '<tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">' +
+                    '<th class="px-3.5 py-2.5">Type</th>' +
+                    '<th class="px-3.5 py-2.5">Recipient</th>' +
+                    '<th class="px-3.5 py-2.5">Act</th>' +
+                    '<th class="px-3.5 py-2.5">Message</th>' +
+                    '<th class="px-3.5 py-2.5">Sent At</th>' +
+                    '<th class="px-3.5 py-2.5">Confirmation</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody class="divide-y divide-slate-200">' + cueRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>';
+      },
+
+      renderTeamTab(root, state, app) {
+        const users = state.users || [];
+
+        const roleBadge = (role) => {
+          if (role === 'STAGE_MANAGER') {
+            return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-[#0F766E] border border-teal-200">Stage Manager</span>';
+          }
+          if (role === 'PERFORMER') {
+            return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Performer</span>';
+          }
+          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Technical Crew</span>';
+        };
+
+        const rowsHtml = users.map(u => {
+          const assignedCount = state.assignments.filter(a => a.user_id === u.user_id).length;
+          const isSelf = u.user_id === app.user.user_id;
+          return '<tr class="hover:bg-slate-50/70">' +
+            '<td class="px-3.5 py-3">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">' +
+                  esc(u.name.charAt(0).toUpperCase()) +
+                '</div>' +
+                '<div>' +
+                  '<div class="font-bold text-slate-900">' + esc(u.name) + (isSelf ? ' <span class="text-[11px] font-medium text-slate-400">(You)</span>' : '') + '</div>' +
+                  '<div class="text-xs text-slate-500">' + esc(u.email) + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</td>' +
+            '<td class="px-3.5 py-3">' + roleBadge(u.role) + '</td>' +
+            '<td class="px-3.5 py-3 text-slate-700">' + esc(u.department) + '</td>' +
+            '<td class="px-3.5 py-3 text-slate-600">' + assignedCount + ' act' + (assignedCount === 1 ? '' : 's') + '</td>' +
+            '<td class="px-3.5 py-3">' +
+              '<div class="flex flex-wrap gap-1.5">' +
+                '<button data-edit-member="' + u.user_id + '" class="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold cursor-pointer">Edit</button>' +
+                '<button data-del-member="' + u.user_id + '" ' + (isSelf ? 'disabled' : '') + ' class="px-2.5 py-1 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-35 text-xs font-semibold cursor-pointer">Remove</button>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+
+        const mobileMemberCards = users.map(u => {
+          const assignedCount = state.assignments.filter(a => a.user_id === u.user_id).length;
+          const isSelf = u.user_id === app.user.user_id;
+          return '<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60 space-y-2.5">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<div class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">' +
+                  esc(u.name.charAt(0).toUpperCase()) +
+                '</div>' +
+                '<div class="min-w-0">' +
+                  '<div class="font-bold text-slate-900 text-sm truncate">' + esc(u.name) + (isSelf ? ' <span class="text-[11px] font-medium text-slate-400">(You)</span>' : '') + '</div>' +
+                  '<div class="text-xs text-slate-500 truncate">' + esc(u.email) + '</div>' +
+                '</div>' +
+              '</div>' +
+              roleBadge(u.role) +
+            '</div>' +
+            '<div class="flex items-center justify-between text-xs text-slate-600">' +
+              '<span>' + esc(u.department) + '</span>' +
+              '<span class="font-semibold text-slate-500">' + assignedCount + ' act' + (assignedCount === 1 ? '' : 's') + '</span>' +
+            '</div>' +
+            '<div class="flex gap-2 pt-2 border-t border-slate-200/80">' +
+              '<button data-edit-member="' + u.user_id + '" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 cursor-pointer touch-manipulation">Edit Profile</button>' +
+              '<button data-del-member="' + u.user_id + '" ' + (isSelf ? 'disabled' : '') + ' class="min-h-[38px] px-3.5 py-1.5 rounded-lg text-rose-600 bg-rose-50/60 disabled:opacity-35 text-xs font-semibold cursor-pointer touch-manipulation">Remove</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        root.innerHTML =
+          '<div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">' +
+            '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
+              '<div>' +
+                '<h3 class="text-base font-bold text-slate-900">Team Roster &amp; Access Accounts</h3>' +
+                '<p class="text-xs text-slate-500">Add performers, technical crew, or stage managers. New members can log in immediately.</p>' +
+              '</div>' +
+              '<button id="btnAddMemberModal" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D5C56] text-white text-xs sm:text-sm font-semibold transition cursor-pointer touch-manipulation">+ Add Member</button>' +
+            '</div>' +
+
+            '<div class="md:hidden space-y-2.5">' + mobileMemberCards + '</div>' +
+
+            '<div class="hidden md:block overflow-x-auto">' +
+              '<table class="w-full text-left border-collapse text-sm">' +
+                '<thead>' +
+                  '<tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">' +
+                    '<th class="px-3.5 py-2.5">Member</th>' +
+                    '<th class="px-3.5 py-2.5">Role</th>' +
+                    '<th class="px-3.5 py-2.5">Department</th>' +
+                    '<th class="px-3.5 py-2.5">Assignments</th>' +
+                    '<th class="px-3.5 py-2.5">Actions</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody class="divide-y divide-slate-200">' + rowsHtml + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>';
+
+        root.querySelector('#btnAddMemberModal').addEventListener('click', () => app.openMemberModal(null));
+
+        root.querySelectorAll('[data-edit-member]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const member = state.users.find(u => u.user_id === Number(btn.dataset.editMember));
+            if (member) app.openMemberModal(member);
+          });
+        });
+
+        root.querySelectorAll('[data-del-member]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const member = state.users.find(u => u.user_id === Number(btn.dataset.delMember));
+            if (!member) return;
+            app.openConfirmModal(
+              'Remove Team Member',
+              'Remove "' + member.name + '" (' + member.department + ') from the team roster and revoke login access?',
+              () => {
+                try {
+                  Store.deleteMember(member.user_id, app.currentEventId, app.user);
+                  app.toast('Team member removed', 'success');
+                  app.refresh();
+                } catch (err) { app.toast(err.message, 'error'); }
+              }
+            );
+          });
+        });
+      },
+
+      renderLogsTab(root, state, app) {
+        const logs = state.logs || [];
+        const filtered = this.logFilter === 'ALL'
+          ? logs
+          : logs.filter(l => l.action.startsWith(this.logFilter));
+
+        const rowsHtml = filtered.length
+          ? filtered.map(l =>
+              '<tr>' +
+                '<td class="px-3.5 py-3 text-slate-500 whitespace-nowrap">' + Engine.formatDateTime(l.created_at) + '</td>' +
+                '<td class="px-3.5 py-3 font-bold text-slate-900">' + esc(l.actor_name || 'System') + '</td>' +
+                '<td class="px-3.5 py-3"><span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">' + esc(l.action) + '</span></td>' +
+                '<td class="px-3.5 py-3 text-slate-700">' + esc(l.details) + '</td>' +
+              '</tr>'
+            ).join('')
+          : '<tr><td colspan="4" class="text-center py-8 text-slate-400">No log entries match this filter.</td></tr>';
+
+        const mobileLogCards = filtered.length
+          ? filtered.map(l =>
+              '<div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60 space-y-1">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-200/70 text-slate-700">' + esc(l.action) + '</span>' +
+                  '<span class="text-[11px] text-slate-400">' + Engine.formatDateTime(l.created_at) + '</span>' +
+                '</div>' +
+                '<div class="text-xs text-slate-800"><strong class="text-slate-900">' + esc(l.actor_name || 'System') + ':</strong> ' + esc(l.details) + '</div>' +
+              '</div>'
+            ).join('')
+          : '<div class="text-center py-8 text-sm text-slate-400">No log entries match this filter.</div>';
+
+        root.innerHTML =
+          '<div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">' +
+            '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
+              '<div>' +
+                '<h3 class="text-base font-bold text-slate-900">Show Audit Log &amp; Post-Event Report</h3>' +
+                '<p class="text-xs text-slate-500">Complete timestamped history of acts, readiness updates, cues, and team changes</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 w-full sm:w-auto">' +
+                '<select id="logFilterSelect" class="flex-1 sm:flex-none min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#0F766E]">' +
+                  '<option value="ALL" ' + (this.logFilter === 'ALL' ? 'selected' : '') + '>All Events</option>' +
+                  '<option value="ACT_" ' + (this.logFilter === 'ACT_' ? 'selected' : '') + '>Act Controls</option>' +
+                  '<option value="CUE_" ' + (this.logFilter === 'CUE_' ? 'selected' : '') + '>Cues</option>' +
+                  '<option value="READINESS_" ' + (this.logFilter === 'READINESS_' ? 'selected' : '') + '>Readiness</option>' +
+                  '<option value="MEMBER_" ' + (this.logFilter === 'MEMBER_' ? 'selected' : '') + '>Team Changes</option>' +
+                '</select>' +
+                '<button id="btnExportCsv" class="min-h-[40px] shrink-0 px-3.5 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#0D5C56] text-white text-xs sm:text-sm font-semibold transition cursor-pointer touch-manipulation">Export CSV</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="md:hidden space-y-2">' + mobileLogCards + '</div>' +
+            '<div class="hidden md:block overflow-x-auto">' +
+              '<table class="w-full text-left border-collapse text-sm">' +
+                '<thead>' +
+                  '<tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">' +
+                    '<th class="px-3.5 py-2.5">Time</th>' +
+                    '<th class="px-3.5 py-2.5">User</th>' +
+                    '<th class="px-3.5 py-2.5">Action</th>' +
+                    '<th class="px-3.5 py-2.5">Details</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody class="divide-y divide-slate-200">' + rowsHtml + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>';
+
+        root.querySelector('#logFilterSelect').addEventListener('change', (e) => {
+          this.logFilter = e.target.value;
+          this.renderLogsTab(root, state, app);
+        });
+
+        root.querySelector('#btnExportCsv').addEventListener('click', () => {
+          const currentEvent = state.events.find(e => e.event_id === app.currentEventId);
+          Engine.exportCSV(currentEvent, state.acts, state.logs);
+          app.toast('CSV report downloaded', 'success');
+        });
+      },
+    };
+
+    // ==================== BACKSTAGE MOBILE DASHBOARD ====================
+    const BackstageView = {
+      render(container, state, user, app) {
+        const acts = state.acts || [];
+        const activeAct = acts.find(a => a.status === 'RUNNING' || a.status === 'HOLD');
+
+        const myAssignments = state.assignments.filter(a => a.user_id === user.user_id);
+        const myActIds = new Set(myAssignments.map(a => a.act_id));
+        const myActs = acts.filter(a => myActIds.has(a.act_id));
+
+        const eventActIds = new Set(acts.map(a => a.act_id));
+        const myCues = state.cues.filter(c => c.user_id === user.user_id && eventActIds.has(c.act_id));
+        const pendingCues = myCues.filter(c => !c.acknowledged_at);
+
+        const pendingCuesHtml = pendingCues.map(cue => {
+          const act = acts.find(a => a.act_id === cue.act_id);
+          const isGo = cue.type === 'GO';
+          return '<div class="rounded-2xl p-5 mb-4 border-2 shadow-sm ' +
+            (isGo ? 'bg-emerald-50 border-emerald-500' : 'bg-amber-50 border-amber-500') + '">' +
+            '<div class="flex justify-between items-center mb-1.5">' +
+              '<span class="text-xs font-extrabold uppercase tracking-widest ' +
+                (isGo ? 'text-emerald-800' : 'text-amber-800') + '">' +
+                'LIVE CUE: ' + esc(cue.type) +
+              '</span>' +
+              '<span class="text-xs text-slate-500">' + Engine.formatDateTime(cue.sent_at) + '</span>' +
+            '</div>' +
+            '<div class="text-lg font-bold text-slate-900 mb-1">' + esc(cue.message) + '</div>' +
+            '<div class="text-xs text-slate-600 mb-4">Act: <strong>' + esc(act ? act.title : 'Stage') + '</strong></div>' +
+            '<button data-ack="' + cue.cue_id + '" class="w-full py-3 px-4 rounded-xl text-white font-bold text-sm shadow-sm transition cursor-pointer ' +
+              (isGo ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700') + '">' +
+              'Acknowledge ' + esc(cue.type) + ' Cue' +
+            '</button>' +
+          '</div>';
+        }).join('');
+
+        const myActsHtml = myActs.length
+          ? myActs.map(act => {
+              const assign = myAssignments.find(a => a.act_id === act.act_id);
+              const isReady = assign && assign.readiness === 'READY';
+              const isDone = act.status === 'FINISHED' || act.status === 'SKIPPED';
+
+              const toggleButtons = !isDone
+                ? '<div class="grid grid-cols-2 gap-2.5">' +
+                    '<button data-ready="' + act.act_id + '" data-state="READY" class="min-h-[46px] py-2.5 px-3 rounded-xl text-sm font-semibold border transition cursor-pointer touch-manipulation ' +
+                      (isReady ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50') + '">' +
+                      (isReady ? '✓ Ready' : 'Mark Ready') +
+                    '</button>' +
+                    '<button data-ready="' + act.act_id + '" data-state="NOT_READY" class="min-h-[46px] py-2.5 px-3 rounded-xl text-sm font-semibold border transition cursor-pointer touch-manipulation ' +
+                      (!isReady ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50') + '">' +
+                      (!isReady ? '✗ Not Ready' : 'Mark Not Ready') +
+                    '</button>' +
+                  '</div>'
+                : '';
+
+              return '<div class="border border-slate-200 rounded-xl p-4 mb-3 bg-slate-50/70">' +
+                '<div class="flex justify-between items-start gap-2.5 mb-3">' +
+                  '<div>' +
+                    '<div class="font-bold text-slate-900 text-sm sm:text-base">#' + act.order_no + ' ' + esc(act.title) + '</div>' +
+                    '<div class="text-xs text-slate-500 mt-0.5">Est. Start: <strong class="text-slate-800">' + Engine.formatTime(act.estimated_start) + '</strong> &bull; Duration: ' + act.duration + 'm</div>' +
+                  '</div>' +
+                  statusBadge(act.status) +
+                '</div>' +
+                toggleButtons +
+              '</div>';
+            }).join('')
+          : '<div class="text-center py-6 text-sm text-slate-400">You are not assigned to any acts in this event yet.</div>';
+
+        const scheduleCards = acts.map(a =>
+          '<div class="flex items-center justify-between gap-2.5 py-2.5 border-b border-slate-100 last:border-b-0">' +
+            '<div class="min-w-0">' +
+              '<div class="text-sm font-semibold text-slate-900 truncate">#' + a.order_no + ' ' + esc(a.title) +
+                (myActIds.has(a.act_id) ? ' <span class="ml-1 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-[#0F766E] border border-teal-200">Mine</span>' : '') +
+              '</div>' +
+              '<div class="text-xs text-slate-500">Est. ' + Engine.formatTime(a.estimated_start) + ' &bull; ' + a.duration + 'm</div>' +
+            '</div>' +
+            '<div class="shrink-0">' + statusBadge(a.status) + '</div>' +
+          '</div>'
+        ).join('');
+
+        const cueHistoryCard = myCues.length
+          ? '<div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">' +
+              '<h3 class="text-base font-bold text-slate-900 mb-3">Cue History</h3>' +
+              '<div class="space-y-2.5">' +
+                myCues.map(c =>
+                  '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-2">' +
+                    '<div class="min-w-0">' +
+                      '<div class="flex items-center gap-2 mb-1">' +
+                        '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ' +
+                          (c.type === 'GO' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200') + '">' +
+                          esc(c.type) + '</span>' +
+                        '<span class="text-[11px] text-slate-400">' + Engine.formatDateTime(c.sent_at) + '</span>' +
+                      '</div>' +
+                      '<div class="text-xs text-slate-800">' + esc(c.message) + '</div>' +
+                    '</div>' +
+                    '<span class="text-[11px] font-semibold shrink-0 ' + (c.acknowledged_at ? 'text-emerald-700' : 'text-amber-700') + '">' +
+                      (c.acknowledged_at ? ('Ack ' + Engine.formatTime(c.acknowledged_at)) : 'Pending') +
+                    '</span>' +
+                  '</div>'
+                ).join('') +
+              '</div>' +
+            '</div>'
+          : '';
+
+        container.innerHTML =
+          pendingCuesHtml +
+          '<div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm mb-4">' +
+            '<div class="flex justify-between items-center gap-2 mb-1.5">' +
+              '<div class="min-w-0">' +
+                '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Live Stage Status</div>' +
+                '<div class="text-base font-bold text-slate-900 truncate">' + (activeAct ? esc(activeAct.title) : 'No Act Currently On Stage') + '</div>' +
+              '</div>' +
+              '<div class="shrink-0">' + (activeAct ? statusBadge(activeAct.status) : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">IDLE</span>') + '</div>' +
+            '</div>' +
+            (activeAct
+              ? '<div class="text-xs text-slate-500">Elapsed: <strong id="backstageLiveTimer" class="text-slate-900">' + Engine.formatDuration(Engine.getLiveElapsedSeconds(activeAct)) + '</strong> / ' + activeAct.duration + ':00 planned</div>'
+              : '<div class="text-xs text-slate-500">Waiting for Stage Manager to start the next act.</div>') +
+          '</div>' +
+
+          '<div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm mb-4">' +
+            '<div class="mb-3.5">' +
+              '<h3 class="text-base font-bold text-slate-900">My Assigned Acts</h3>' +
+              '<p class="text-xs text-slate-500">Update your readiness so the Stage Manager knows you are set</p>' +
+            '</div>' +
+            myActsHtml +
+          '</div>' +
+
+          '<div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm mb-4">' +
+            '<div class="mb-2">' +
+              '<h3 class="text-base font-bold text-slate-900">Full Event Schedule</h3>' +
+              '<p class="text-xs text-slate-500">Live updated lineup</p>' +
+            '</div>' +
+            '<div>' + scheduleCards + '</div>' +
+          '</div>' +
+          cueHistoryCard;
+
+        container.querySelectorAll('[data-ack]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            try {
+              Store.acknowledgeCue(Number(btn.dataset.ack), app.user);
+              app.toast('Cue acknowledged', 'success');
+              app.refresh();
+            } catch (err) {
+              app.toast(err.message, 'error');
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-ready]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            try {
+              Store.setReadiness(Number(btn.dataset.ready), btn.dataset.state, app.user);
+              app.toast('Status updated to ' + btn.dataset.state.replace('_', ' '), 'success');
+              app.refresh();
+            } catch (err) {
+              app.toast(err.message, 'error');
+            }
+          });
+        });
+      },
+    };
+
+    // ==================== MAIN APPLICATION CONTROLLER ====================
+    const App = {
+      user: null,
+      state: null,
+      currentEventId: null,
+      pollTimer: null,
+      tickTimer: null,
+
+      init() {
+        this.bindLoginForm();
+        this.bindGlobalControls();
+
+        // Real-time cross-tab synchronization via storage events
+        window.addEventListener('storage', (e) => {
+          if (e.key === CONFIG.STORAGE_KEY && this.user) {
+            this.refresh();
+          }
+        });
+
+        const existingUser = Store.getSession();
+        if (existingUser) {
+          this.user = existingUser;
+          this.enterApp();
+        } else {
+          this.showLogin();
+        }
+      },
+
+      bindLoginForm() {
+        const form = document.getElementById('loginForm');
+        const errBox = document.getElementById('loginError');
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          errBox.classList.add('hidden');
+          const email = document.getElementById('loginEmail').value;
+          const password = document.getElementById('loginPassword').value;
+
+          try {
+            this.user = Store.login(email, password);
+            form.reset();
+            this.enterApp();
+          } catch (err) {
+            errBox.textContent = err.message;
+            errBox.classList.remove('hidden');
+          }
+        });
+      },
+
+      bindGlobalControls() {
+        document.getElementById('btnLogout').addEventListener('click', () => {
+          Store.logout();
+          this.user = null;
+          this.state = null;
+          this.stopLoops();
+          this.showLogin();
+        });
+
+        document.getElementById('eventSelector').addEventListener('change', (e) => {
+          this.currentEventId = Number(e.target.value);
+          this.refresh();
+        });
+
+        document.getElementById('btnNewEvent').addEventListener('click', () => {
+          this.openEventModal();
+        });
+      },
+
+      showLogin() {
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('appView').classList.add('hidden');
+      },
+
+      enterApp() {
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+
+        document.getElementById('headerUserName').textContent = this.user.name;
+        document.getElementById('headerUserRole').textContent =
+          CONFIG.ROLE_LABELS[this.user.role] + ' • ' + this.user.department;
+        document.getElementById('headerUserAvatar').textContent = this.user.name.charAt(0).toUpperCase();
+
+        const isManager = this.user.role === 'STAGE_MANAGER';
+        document.getElementById('btnNewEvent').classList.toggle('hidden', !isManager);
+        const mobileNav = document.getElementById('mobileBottomNav');
+        if (mobileNav && !isManager) {
+          mobileNav.classList.add('hidden');
+          mobileNav.innerHTML = '';
+        }
+        document.getElementById('mainWorkspace').className = isManager
+          ? 'flex-1 w-full max-w-[1240px] mx-auto px-3.5 sm:px-5 py-4 sm:py-6 pb-24 md:pb-16'
+          : 'flex-1 w-full max-w-[680px] mx-auto px-3.5 sm:px-4 py-4 sm:py-5 pb-16';
+
+        this.refresh();
+        this.startLoops();
+      },
+
+      startLoops() {
+        this.stopLoops();
+        this.pollTimer = setInterval(() => this.refresh(), CONFIG.POLL_INTERVAL_MS);
+        this.tickTimer = setInterval(() => this.updateLiveTimers(), 1000);
+      },
+
+      stopLoops() {
+        if (this.pollTimer) clearInterval(this.pollTimer);
+        if (this.tickTimer) clearInterval(this.tickTimer);
+        this.pollTimer = null;
+        this.tickTimer = null;
+      },
+
+      refresh() {
+        if (!this.user) return;
+        this.state = Store.getState(this.currentEventId);
+        if (!this.currentEventId && this.state.events.length) {
+          this.currentEventId = this.state.events[0].event_id;
+        }
+        this.renderEventSelector();
+        // keep what the user is typing when the page refreshes
+        const q = '#cueActSelect, #cueMessageInput, select[id^="cue"]';
+        const kept = [...document.querySelectorAll(q)].map(e => [e.id, e.value, e === document.activeElement]);
+        this.renderWorkspace();
+        kept.forEach(([id, value, focused]) => {
+          const e = document.getElementById(id);
+          if (!e) return;
+          e.value = value;
+          if (focused) e.focus();
+        });
+      },
+
+      renderEventSelector() {
+        const sel = document.getElementById('eventSelector');
+        sel.innerHTML = (this.state.events || []).map(ev =>
+          '<option value="' + ev.event_id + '" ' + (ev.event_id === this.currentEventId ? 'selected' : '') + '>' +
+          esc(ev.title) + ' (' + esc(ev.event_date) + ')' +
+          '</option>'
+        ).join('');
+      },
+
+      renderWorkspace() {
+        const root = document.getElementById('mainWorkspace');
+        if (this.user.role === 'STAGE_MANAGER') {
+          ManagerView.render(root, this.state, this);
+        } else {
+          BackstageView.render(root, this.state, this.user, this);
+        }
+      },
+
+      updateLiveTimers() {
+        if (!this.state) return;
+        const activeAct = (this.state.acts || []).find(a => a.status === 'RUNNING');
+        if (!activeAct) return;
+
+        const secs = Engine.getLiveElapsedSeconds(activeAct);
+        const formatted = Engine.formatDuration(secs);
+        const isOvertime = secs > activeAct.duration * 60;
+
+        const mgrDisplay = document.getElementById('liveTimerDisplay');
+        const mgrBox = document.getElementById('liveTimerBox');
+        const mgrMeta = document.getElementById('liveTimerMeta');
+        if (mgrDisplay) {
+          mgrDisplay.textContent = formatted;
+          mgrDisplay.className = 'text-3xl font-extrabold tabular-nums leading-none ' +
+            (isOvertime ? 'text-rose-600' : 'text-slate-900');
+          if (mgrBox) {
+            mgrBox.className = 'w-full sm:w-auto sm:text-right px-5 py-3.5 rounded-xl border min-w-[180px] ' +
+              (isOvertime ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200');
+          }
+          if (mgrMeta) {
+            mgrMeta.textContent = 'Planned: ' + activeAct.duration + ':00' + (isOvertime ? ' (OVERTIME)' : '');
+          }
+        }
+
+        const bsTimer = document.getElementById('backstageLiveTimer');
+        if (bsTimer) bsTimer.textContent = formatted;
+      },
+
+      openEventModal() {
+        const today = new Date().toISOString().slice(0, 10);
+        this.showModal(
+          '<div class="flex justify-between items-center mb-4">' +
+            '<h3 class="text-lg font-bold text-slate-900">Create New Event</h3>' +
+            '<button id="modalClose" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2 cursor-pointer">&times;</button>' +
+          '</div>' +
+          '<form id="eventModalForm" class="space-y-4">' +
+            '<div>' +
+              '<label class="block text-xs font-semibold text-slate-700 mb-1">Event Title</label>' +
+              '<input type="text" id="evTitle" required placeholder="e.g., Spring Theatre Showcase 2026" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F766E]" />' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-semibold text-slate-700 mb-1">Event Date</label>' +
+                '<input type="date" id="evDate" value="' + today + '" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F766E]" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-semibold text-slate-700 mb-1">Start Time</label>' +
+                '<input type="time" id="evTime" value="18:00" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F766E]" />' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-2">' +
+              '<button type="button" id="modalCancel" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D5C56] text-white text-sm font-semibold cursor-pointer">Create Event</button>' +
+            '</div>' +
+          '</form>'
+        );
+
+        document.getElementById('eventModalForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          try {
+            const created = Store.createEvent(
+              {
+                title: document.getElementById('evTitle').value,
+                event_date: document.getElementById('evDate').value,
+                start_time: document.getElementById('evTime').value,
+              },
+              this.user
+            );
+            this.currentEventId = created.event_id;
+            this.closeModal();
+            this.toast('Event created', 'success');
+            this.refresh();
+          } catch (err) {
+            this.toast(err.message, 'error');
+          }
+        });
+      },
+
+      openMemberModal(member) {
+        const isEdit = Boolean(member);
+        this.showModal(
+          '<div class="flex justify-between items-center mb-4">' +
+            '<h3 class="text-lg font-bold text-slate-900">' + (isEdit ? 'Edit Team Member' : 'Add Team Member') + '</h3>' +
+            '<button id="modalClose" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2 cursor-pointer">&times;</button>' +
+          '</div>' +
+          '<form id="memberModalForm" class="space-y-3.5">' +
+            '<div>' +
+              '<label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>' +
+              '<input type="text" id="memName" required value="' + (isEdit ? esc(member.name) : '') + '" placeholder="e.g., Tanvir Ahmed" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F766E]" />' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-semibold text-slate-700 mb-1">Role</label>' +
+                '<select id="memRole" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#0F766E]">' +
+                  '<option value="PERFORMER" ' + (isEdit && member.role === 'PERFORMER' ? 'selected' : '') + '>Performer</option>' +
+                  '<option value="TECHNICAL_CREW" ' + (isEdit && member.role === 'TECHNICAL_CREW' ? 'selected' : '') + '>Technical Crew</option>' +
+                  '<option value="STAGE_MANAGER" ' + (isEdit && member.role === 'STAGE_MANAGER' ? 'selected' : '') + '>Stage Manager</option>' +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-semibold text-slate-700 mb-1">Department / Specialty</label>' +
+                '<input type="text" id="memDept" required value="' + (isEdit ? esc(member.department) : '') + '" placeholder="e.g., Music, Sound, Stage" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F766E]" />' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-semibold text-slate-700 mb-1">Login Email</label>' +
+              '<input type="email" id="memEmail" required value="' + (isEdit ? esc(member.email) : '') + '" placeholder="member@cuecraft.edu" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F766E]" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-semibold text-slate-700 mb-1">' +
+                (isEdit ? 'New Password (leave blank to keep current)' : 'Password') +
+              '</label>' +
+              '<input type="password" id="memPass" ' + (isEdit ? '' : 'required') + ' minlength="4" placeholder="' + (isEdit ? '••••••••' : 'Create login password') + '" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F766E]" />' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-2">' +
+              '<button type="button" id="modalCancel" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D5C56] text-white text-sm font-semibold cursor-pointer">' +
+                (isEdit ? 'Save Member' : 'Add Member') +
+              '</button>' +
+            '</div>' +
+          '</form>'
+        );
+
+        document.getElementById('memberModalForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const payload = {
+            name: document.getElementById('memName').value,
+            role: document.getElementById('memRole').value,
+            department: document.getElementById('memDept').value,
+            email: document.getElementById('memEmail').value,
+            password: document.getElementById('memPass').value,
+          };
+
+          try {
+            if (isEdit) {
+              Store.updateMember(member.user_id, payload, this.currentEventId, this.user);
+              this.toast('Member profile updated', 'success');
+            } else {
+              Store.createMember(payload, this.currentEventId, this.user);
+              this.toast('Team member added to roster', 'success');
+            }
+            this.closeModal();
+            this.refresh();
+          } catch (err) {
+            this.toast(err.message, 'error');
+          }
+        });
+      },
+
+      openActModal(act) {
+        const crew = (this.state.users || []).filter(u => u.role !== 'STAGE_MANAGER');
+        const assignedIds = new Set(
+          act ? this.state.assignments.filter(a => a.act_id === act.act_id).map(a => a.user_id) : []
+        );
+
+        const crewCheckboxes = crew.map(u =>
+          '<label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs cursor-pointer">' +
+            '<input type="checkbox" name="assignees" value="' + u.user_id + '" ' + (assignedIds.has(u.user_id) ? 'checked' : '') + ' class="rounded text-[#0F766E]" />' +
+            '<span><strong class="text-slate-900">' + esc(u.name) + '</strong> <span class="text-slate-400">(' + esc(u.department) + ')</span></span>' +
+          '</label>'
+        ).join('');
+
+        this.showModal(
+          '<div class="flex justify-between items-center mb-4">' +
+            '<h3 class="text-lg font-bold text-slate-900">' + (act ? 'Edit Act' : 'Add New Act') + '</h3>' +
+            '<button id="modalClose" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2 cursor-pointer">&times;</button>' +
+          '</div>' +
+          '<form id="actModalForm" class="space-y-4">' +
+            '<div>' +
+              '<label class="block text-xs font-semibold text-slate-700 mb-1">Act Title</label>' +
+              '<input type="text" id="actTitle" required value="' + (act ? esc(act.title) : '') + '" placeholder="e.g., Solo Violin Performance" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F766E]" />' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-semibold text-slate-700 mb-1">Duration (minutes)</label>' +
+                '<input type="number" id="actDuration" min="1" max="180" required value="' + (act ? act.duration : 10) + '" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F766E]" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-semibold text-slate-700 mb-1">Buffer Time (minutes)</label>' +
+                '<input type="number" id="actBuffer" min="0" max="60" required value="' + (act ? act.buffer_time : 5) + '" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F766E]" />' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-semibold text-slate-700 mb-1.5">Assign Performers &amp; Technical Crew</label>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">' +
+                crewCheckboxes +
+              '</div>' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-2">' +
+              '<button type="button" id="modalCancel" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D5C56] text-white text-sm font-semibold cursor-pointer">' +
+                (act ? 'Save Changes' : 'Add Act') +
+              '</button>' +
+            '</div>' +
+          '</form>'
+        );
+
+        document.getElementById('actModalForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const assignee_ids = Array.from(
+            document.querySelectorAll('input[name="assignees"]:checked')
+          ).map(el => Number(el.value));
+
+          const payload = {
+            title: document.getElementById('actTitle').value,
+            duration: Number(document.getElementById('actDuration').value),
+            buffer_time: Number(document.getElementById('actBuffer').value),
+            assignee_ids,
+          };
+
+          try {
+            if (act) {
+              Store.updateAct(act.act_id, payload, this.user);
+              this.toast('Act updated', 'success');
+            } else {
+              Store.createAct(this.currentEventId, payload, this.user);
+              this.toast('Act added to schedule', 'success');
+            }
+            this.closeModal();
+            this.refresh();
+          } catch (err) {
+            this.toast(err.message, 'error');
+          }
+        });
+      },
+
+      openConfirmModal(title, message, onConfirm) {
+        this.showModal(
+          '<div class="flex justify-between items-center mb-3">' +
+            '<h3 class="text-lg font-bold text-slate-900">' + esc(title) + '</h3>' +
+            '<button id="modalClose" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2 cursor-pointer">&times;</button>' +
+          '</div>' +
+          '<p class="text-sm text-slate-600 mb-5">' + esc(message) + '</p>' +
+          '<div class="flex justify-end gap-2">' +
+            '<button type="button" id="modalCancel" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>' +
+            '<button type="button" id="modalConfirmBtn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer">Confirm</button>' +
+          '</div>'
+        );
+
+        document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+          this.closeModal();
+          onConfirm();
+        });
+      },
+
+      showModal(innerHtml) {
+        const root = document.getElementById('modalRoot');
+        root.innerHTML = '<div class="w-full max-w-[480px] bg-white rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">' + innerHtml + '</div>';
+        root.classList.remove('hidden');
+        document.getElementById('modalClose')?.addEventListener('click', () => this.closeModal());
+        document.getElementById('modalCancel')?.addEventListener('click', () => this.closeModal());
+      },
+
+      closeModal() {
+        const root = document.getElementById('modalRoot');
+        root.innerHTML = '';
+        root.classList.add('hidden');
+      },
+
+      toast(message, type) {
+        const stack = document.getElementById('toastStack');
+        const el = document.createElement('div');
+        const bgClass = type === 'error'
+          ? 'bg-rose-600'
+          : (type === 'success' ? 'bg-emerald-600' : 'bg-slate-900');
+        el.className = bgClass + ' text-white px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium shadow-lg pointer-events-auto';
+        el.textContent = message;
+        stack.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      },
+    };
+
+    document.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CueCraft Project</title><style>body{font:15px system-ui;max-width:960px;margin:auto;padding:16px}button{padding:10px 14px;margin:2px;cursor:pointer}button.on{background:#0f766e;color:#fff}pre{background:#0f172a;color:#e2e8f0;padding:12px;overflow:auto;font-size:12px}img{max-width:100%;border:1px solid #ccc}figure{margin:8px 0}</style><h1>CueCraft: Project Roles</h1><p><a href="/">Open the live application</a></p><button onclick="show(0)">Team Leader</button><button onclick="show(1)">Front End</button><button onclick="show(2)">Back End</button><button onclick="show(3)">Database</button><button onclick="show(4)">QA &amp; Documentation</button><section><h2>Team Leader</h2><p>CueCraft (Chaos &amp; Co., Group 3, SE236) manages the backstage work of live university events. Problem: when one act is late, schedules are changed by hand and teams get different instructions.</p><h3>Features</h3><ul><li>User and event management with role-based access</li><li>Dynamic run-of-show engine</li><li>Live control console</li><li>Backstage web and cue board</li><li>Show log and CSV report</li></ul><h3>Application users</h3><ul><li>Stage Manager: runs the show and sends cues</li><li>Performer: sees the schedule and sets readiness</li><li>Technical Crew: confirms cues</li></ul><h3>Limitations</h3><ul><li>No light or sound control, ticketing or native app</li><li>One stage only; updates take about 5 seconds</li><li>The planned JavaFX desktop app is not built in this version</li></ul><h3>Future scope</h3><ul><li>Offline support, many stages, mobile apps, push notifications</li></ul></section><section><h2>Front End</h2><p>HTML5, Tailwind CSS and JavaScript in <code>public/index.html</code>. It asks the server for new data every 5 seconds.</p><h4>public/index.html (lines 294-304)</h4><pre>    function api(path, body) {
+      const x = new XMLHttpRequest();
+      x.open(&#x27;POST&#x27;, &#x27;/api/&#x27; + path, false);
+      x.setRequestHeader(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;);
+      x.setRequestHeader(&#x27;Authorization&#x27;, &#x27;Bearer &#x27; + sessionStorage.getItem(&#x27;cc_token&#x27;));
+      x.send(JSON.stringify(body));
+      const data = JSON.parse(x.responseText);
+      if (x.status === 401 &amp;&amp; path !== &#x27;login&#x27;) { sessionStorage.clear(); location.reload(); }
+      if (x.status &gt;= 400) throw new Error(data.error);
+      return data;
+    }</pre></section><section><h2>Back End</h2><p>Node.js and Express REST API with JWT login, bcrypt password hashing and role checks. Show logic is in <code>src/logic.js</code>.</p><h4>server.js (lines 2-48)</h4><pre>const express = require(&#x27;express&#x27;), path = require(&#x27;path&#x27;);
+const jwt = require(&#x27;jsonwebtoken&#x27;), bcrypt = require(&#x27;bcryptjs&#x27;);
+const database = require(&#x27;./src/db&#x27;);
+const { Store, buildInitialSeed } = require(&#x27;./src/logic&#x27;);
+const SECRET = process.env.JWT_SECRET || require(&#x27;crypto&#x27;).randomBytes(32).toString(&#x27;hex&#x27;);
+const MANAGER_ONLY = [&#x27;createEvent&#x27;,&#x27;createMember&#x27;,&#x27;updateMember&#x27;,&#x27;deleteMember&#x27;,&#x27;createAct&#x27;,&#x27;updateAct&#x27;,&#x27;deleteAct&#x27;,&#x27;reorderAct&#x27;,&#x27;actAction&#x27;,&#x27;sendCue&#x27;];
+const ALLOWED = [...MANAGER_ONLY, &#x27;getState&#x27;, &#x27;setReadiness&#x27;, &#x27;acknowledgeCue&#x27;];
+const app = express();
+app.use(express.json(), express.static(path.join(__dirname, &#x27;public&#x27;)));
+
+let queue = Promise.resolve(); // one request at a time, so only one act can start
+const locked = fn =&gt; { const run = queue.then(fn); queue = run.catch(() =&gt; {}); return run; };
+
+app.post(&#x27;/api/login&#x27;, (req, res) =&gt; locked(async () =&gt; {
+  const { email = &#x27;&#x27;, password = &#x27;&#x27; } = req.body;
+  const u = (await database.load()).users.find(x =&gt; x.email.toLowerCase() === String(email).trim().toLowerCase());
+  if (!u || !bcrypt.compareSync(String(password), u.password))
+    return res.status(401).json({ error: &#x27;Invalid email or password. Please check your credentials.&#x27; });
+  const { password: _, ...user } = u;
+  res.json({ user, token: jwt.sign({ id: u.user_id }, SECRET, { expiresIn: &#x27;8h&#x27; }) });
+}).catch(e =&gt; res.status(500).json({ error: e.message })));
+
+app.post(&#x27;/api/:method&#x27;, (req, res) =&gt; locked(async () =&gt; {
+  const { method } = req.params;
+  if (!ALLOWED.includes(method)) return res.status(404).json({ error: &#x27;Unknown action&#x27; });
+  const db = await database.load();
+  let user;
+  try {
+    const { id } = jwt.verify((req.headers.authorization || &#x27;&#x27;).slice(7), SECRET);
+    user = db.users.find(u =&gt; u.user_id === id);
+  } catch {}
+  if (!user) return res.status(401).json({ error: &#x27;Please sign in again.&#x27; });
+  if (MANAGER_ONLY.includes(method) &amp;&amp; user.role !== &#x27;STAGE_MANAGER&#x27;)
+    return res.status(403).json({ error: &#x27;Only the Stage Manager can do this.&#x27; });
+  const args = req.body.args || [];
+  if (method !== &#x27;getState&#x27;) args[Store[method].length - 1] = user; // actor comes from the token
+  if (method === &#x27;acknowledgeCue&#x27; &amp;&amp; !db.cues.some(c =&gt; c.cue_id === args[0] &amp;&amp; c.user_id === user.user_id))
+    return res.status(403).json({ error: &#x27;This cue is not yours.&#x27; });
+  Store.db = db;
+  const result = Store[method](...args);
+  await database.save(Store.db);
+  res.json({ result: result ?? null });
+}).catch(e =&gt; res.status(400).json({ error: e.message })));
+
+for (const sig of [&#x27;SIGINT&#x27;, &#x27;SIGTERM&#x27;]) process.on(sig, () =&gt; locked(database.close).finally(() =&gt; process.exit())); // clean shutdown
+const PORT = process.env.PORT || 3000;
+database.init(buildInitialSeed).then(() =&gt; app.listen(PORT, () =&gt; console.log(&#x27;CueCraft running: http://localhost:&#x27; + PORT)));</pre></section><section><h2>Database</h2><p>PostgreSQL (embedded PGlite). Tables: users, events, acts, assignments, cues, logs, counters.</p><h4>database/schema.sql</h4><pre>CREATE TABLE IF NOT EXISTS users(user_id INT PRIMARY KEY, name TEXT, email TEXT UNIQUE, password TEXT, role TEXT, department TEXT);
+CREATE TABLE IF NOT EXISTS events(event_id INT PRIMARY KEY, title TEXT, event_date DATE, start_time TEXT, created_by INT);
+CREATE TABLE IF NOT EXISTS acts(act_id INT PRIMARY KEY, event_id INT REFERENCES events, title TEXT, order_no INT, duration INT, buffer_time INT, status TEXT, estimated_start TIMESTAMPTZ, actual_start TIMESTAMPTZ, actual_end TIMESTAMPTZ, elapsed_seconds INT, last_resumed_at TIMESTAMPTZ);
+CREATE TABLE IF NOT EXISTS assignments(assignment_id INT PRIMARY KEY, act_id INT, user_id INT, readiness TEXT);
+CREATE TABLE IF NOT EXISTS cues(cue_id INT PRIMARY KEY, act_id INT, user_id INT, type TEXT, message TEXT, sent_at TIMESTAMPTZ, acknowledged_at TIMESTAMPTZ);
+CREATE TABLE IF NOT EXISTS logs(log_id INT PRIMARY KEY, event_id INT, act_id INT, actor_name TEXT, action TEXT, details TEXT, created_at TIMESTAMPTZ);
+CREATE TABLE IF NOT EXISTS counters(data JSONB);
+</pre><h4>src/db.js</h4><pre>// DATABASE: PostgreSQL (embedded PGlite, data saved in ./data)
+const fs = require(&#x27;fs&#x27;), path = require(&#x27;path&#x27;);
+const { PGlite } = require(&#x27;@electric-sql/pglite&#x27;);
+const bcrypt = require(&#x27;bcryptjs&#x27;);
+const pg = new PGlite(path.join(__dirname, &#x27;..&#x27;, &#x27;data&#x27;));
+const TABLES = { users: &#x27;user_id&#x27;, events: &#x27;event_id&#x27;, acts: &#x27;act_id&#x27;, assignments: &#x27;assignment_id&#x27;, cues: &#x27;cue_id DESC&#x27;, logs: &#x27;log_id DESC&#x27; };
+
+async function load() {
+  const db = {};
+  for (const [t, order] of Object.entries(TABLES)) {
+    const r = await pg.query(`SELECT to_jsonb(x) AS row FROM ${t} x ORDER BY ${order}`);
+    db[t] = r.rows.map(v =&gt; v.row);
+  }
+  db.counters = (await pg.query(&#x27;SELECT data FROM counters&#x27;)).rows[0].data;
+  return db;
+}
+// Writes the whole state in one transaction (all or nothing)
+async function save(db) {
+  db.users.forEach(u =&gt; { if (!u.password.startsWith(&#x27;$2&#x27;)) u.password = bcrypt.hashSync(u.password, 10); });
+  await pg.transaction(async tx =&gt; {
+    for (const t of Object.keys(TABLES).reverse()) await tx.query(`DELETE FROM ${t}`);
+    for (const t of Object.keys(TABLES))
+      await tx.query(`INSERT INTO ${t} SELECT * FROM jsonb_populate_recordset(NULL::${t}, $1::jsonb)`, [JSON.stringify(db[t])]);
+    await tx.query(&#x27;DELETE FROM counters&#x27;);
+    await tx.query(&#x27;INSERT INTO counters VALUES ($1::jsonb)&#x27;, [JSON.stringify(db.counters)]);
+  });
+}
+async function init(seed) {
+  await pg.exec(fs.readFileSync(path.join(__dirname, &#x27;..&#x27;, &#x27;database&#x27;, &#x27;schema.sql&#x27;), &#x27;utf8&#x27;));
+  if (!(await pg.query(&#x27;SELECT 1 FROM counters&#x27;)).rows.length) await save(seed());
+}
+module.exports = { load, save, init, close: () =&gt; pg.close() };
+</pre></section><section><h2>QA &amp; Documentation</h2><p>Input and output demo: each case with its screenshots and code.</p><h3>1. Correct email and password: role screen opens</h3><figure><img src="screenshots/1a_login_input.png"><figcaption>1a_login_input.png</figcaption></figure><figure><img src="screenshots/1b_login_output.png"><figcaption>1b_login_output.png</figcaption></figure><h4>server.js (lines 15-22)</h4><pre>app.post(&#x27;/api/login&#x27;, (req, res) =&gt; locked(async () =&gt; {
+  const { email = &#x27;&#x27;, password = &#x27;&#x27; } = req.body;
+  const u = (await database.load()).users.find(x =&gt; x.email.toLowerCase() === String(email).trim().toLowerCase());
+  if (!u || !bcrypt.compareSync(String(password), u.password))
+    return res.status(401).json({ error: &#x27;Invalid email or password. Please check your credentials.&#x27; });
+  const { password: _, ...user } = u;
+  res.json({ user, token: jwt.sign({ id: u.user_id }, SECRET, { expiresIn: &#x27;8h&#x27; }) });
+}).catch(e =&gt; res.status(500).json({ error: e.message })));</pre><h4>public/index.html (lines 308-313)</h4><pre>      login(email, password) {
+        const d = api(&#x27;login&#x27;, { email, password });
+        sessionStorage.setItem(&#x27;cc_token&#x27;, d.token);
+        this.setSession(d.user);
+        return d.user;
+      },</pre><h3>2. Stage Manager presses Start: timer runs</h3><figure><img src="screenshots/2_start_running.png"><figcaption>2_start_running.png</figcaption></figure><h4>src/logic.js (lines 536-554)</h4><pre>      actAction(actId, action, actor) {
+        const db = this.loadDB();
+        const act = db.acts.find(a =&gt; a.act_id === actId);
+        if (!act) throw new Error(&#x27;Act not found&#x27;);
+        const nowIso = new Date().toISOString();
+
+        if (action === &#x27;START&#x27;) {
+          const active = db.acts.find(
+            a =&gt; a.event_id === act.event_id &amp;&amp; (a.status === &#x27;RUNNING&#x27; || a.status === &#x27;HOLD&#x27;)
+          );
+          if (active) {
+            throw new Error(&#x27;Cannot start &quot;&#x27; + act.title + &#x27;&quot; while &quot;&#x27; + active.title + &#x27;&quot; is still active.&#x27;);
+          }
+          act.status = &#x27;RUNNING&#x27;;
+          act.actual_start = nowIso;
+          act.elapsed_seconds = 0;
+          act.last_resumed_at = nowIso;
+          this.addLog(db, act.event_id, actId, actor.name, &#x27;ACT_STARTED&#x27;, &#x27;Started &quot;&#x27; + act.title + &#x27;&quot;&#x27;);
+        } else if (action === &#x27;HOLD&#x27;) {</pre><h3>3. Act runs 5 minutes late: next times move</h3><figure><img src="screenshots/3a_on_plan.png"><figcaption>3a_on_plan.png</figcaption></figure><figure><img src="screenshots/3b_late_times_moved.png"><figcaption>3b_late_times_moved.png</figcaption></figure><h4>src/logic.js (lines 165-195)</h4><pre>      recalculateSchedule(db, eventId) {
+        const ev = db.events.find(e =&gt; e.event_id === eventId);
+        if (!ev) return;
+
+        const eventActs = db.acts
+          .filter(a =&gt; a.event_id === eventId)
+          .sort((a, b) =&gt; a.order_no - b.order_no);
+
+        let cursor = new Date(ev.event_date + &#x27;T&#x27; + ev.start_time + &#x27;:00&#x27;).getTime();
+        if (isNaN(cursor)) cursor = Date.now();
+
+        for (const act of eventActs) {
+          if (act.status === &#x27;SKIPPED&#x27;) continue;
+
+          if (act.status === &#x27;FINISHED&#x27;) {
+            const endMs = act.actual_end
+              ? new Date(act.actual_end).getTime()
+              : cursor + act.duration * 60000;
+            cursor = endMs + (act.buffer_time || 0) * 60000;
+          } else if (act.status === &#x27;RUNNING&#x27; || act.status === &#x27;HOLD&#x27;) {
+            const elapsedSec = this.getLiveElapsedSeconds(act);
+            const plannedSec = act.duration * 60;
+            const remainingSec = Math.max(0, plannedSec - elapsedSec);
+            const projectedEnd = Date.now() + remainingSec * 1000;
+            cursor = projectedEnd + (act.buffer_time || 0) * 60000;
+          } else {
+            act.estimated_start = new Date(cursor).toISOString();
+            cursor = cursor + (act.duration + (act.buffer_time || 0)) * 60000;
+          }
+        }
+      },</pre><h3>4. Performer presses Ready: console shows Ready</h3><figure><img src="screenshots/4a_before_ready.png"><figcaption>4a_before_ready.png</figcaption></figure><figure><img src="screenshots/4b_press_ready.png"><figcaption>4b_press_ready.png</figcaption></figure><figure><img src="screenshots/4c_console_ready.png"><figcaption>4c_console_ready.png</figcaption></figure><h4>src/logic.js (lines 580-607)</h4><pre>      setReadiness(actId, readiness, actor) {
+        const db = this.loadDB();
+        const act = db.acts.find(a =&gt; a.act_id === actId);
+        if (!act) throw new Error(&#x27;Act not found&#x27;);
+
+        let assign = db.assignments.find(a =&gt; a.act_id === actId &amp;&amp; a.user_id === actor.user_id);
+        if (!assign) {
+          assign = {
+            assignment_id: db.counters.assignment_id++,
+            act_id: actId,
+            user_id: actor.user_id,
+            readiness,
+          };
+          db.assignments.push(assign);
+        } else {
+          assign.readiness = readiness;
+        }
+
+        this.addLog(
+          db,
+          act.event_id,
+          actId,
+          actor.name,
+          &#x27;READINESS_CHANGED&#x27;,
+          actor.name + &#x27; marked &#x27; + readiness.replace(&#x27;_&#x27;, &#x27; &#x27;) + &#x27; for &quot;&#x27; + act.title + &#x27;&quot;&#x27;
+        );
+        this.saveDB(db);
+      },</pre><h3>5. GO cue: crew sees and confirms it</h3><figure><img src="screenshots/5a_send_go.png"><figcaption>5a_send_go.png</figcaption></figure><figure><img src="screenshots/5b_crew_sees_cue.png"><figcaption>5b_crew_sees_cue.png</figcaption></figure><figure><img src="screenshots/5c_crew_confirmed.png"><figcaption>5c_crew_confirmed.png</figcaption></figure><h4>src/logic.js (lines 609-641)</h4><pre>      sendCue(payload, actor) {
+        const db = this.loadDB();
+        const act = db.acts.find(a =&gt; a.act_id === Number(payload.act_id));
+        if (!act) throw new Error(&#x27;Act not found&#x27;);
+
+        const targets = payload.target_user_ids &amp;&amp; payload.target_user_ids.length
+          ? payload.target_user_ids.map(Number)
+          : db.assignments.filter(a =&gt; a.act_id === act.act_id).map(a =&gt; a.user_id);
+
+        if (!targets.length) {
+          throw new Error(&#x27;No team members are assigned to this act.&#x27;);
+        }
+
+        const nowIso = new Date().toISOString();
+        targets.forEach(uid =&gt; {
+          db.cues.unshift({
+            cue_id: db.counters.cue_id++,
+            act_id: act.act_id,
+            user_id: uid,
+            type: payload.type,
+            message: (payload.message || &#x27;&#x27;).trim() || (payload.type + &#x27; cue for &#x27; + act.title),
+            sent_at: nowIso,
+            acknowledged_at: null,
+          });
+        });
+
+        const names = targets
+          .map(uid =&gt; (db.users.find(u =&gt; u.user_id === uid) || {}).name)
+          .filter(Boolean)
+          .join(&#x27;, &#x27;);
+        this.addLog(db, act.event_id, act.act_id, actor.name, &#x27;CUE_&#x27; + payload.type, &#x27;Sent &#x27; + payload.type + &#x27; cue to &#x27; + names + &#x27; for &quot;&#x27; + act.title + &#x27;&quot;&#x27;);
+        this.saveDB(db);
+      },</pre><h4>src/logic.js (lines 643-655)</h4><pre>      acknowledgeCue(cueId, actor) {
+        const db = this.loadDB();
+        const cue = db.cues.find(c =&gt; c.cue_id === cueId);
+        if (!cue) throw new Error(&#x27;Cue not found&#x27;);
+        if (!cue.acknowledged_at) {
+          cue.acknowledged_at = new Date().toISOString();
+          const act = db.acts.find(a =&gt; a.act_id === cue.act_id);
+          if (act) {
+            this.addLog(db, act.event_id, act.act_id, actor.name, &#x27;CUE_ACKNOWLEDGED&#x27;, actor.name + &#x27; acknowledged &#x27; + cue.type + &#x27; cue for &quot;&#x27; + act.title + &#x27;&quot;&#x27;);
+          }
+          this.saveDB(db);
+        }
+      },</pre><h3>6. A second act cannot start</h3><figure><img src="screenshots/6_second_act_blocked.png"><figcaption>6_second_act_blocked.png</figcaption></figure><h4>src/logic.js (lines 542-548)</h4><pre>        if (action === &#x27;START&#x27;) {
+          const active = db.acts.find(
+            a =&gt; a.event_id === act.event_id &amp;&amp; (a.status === &#x27;RUNNING&#x27; || a.status === &#x27;HOLD&#x27;)
+          );
+          if (active) {
+            throw new Error(&#x27;Cannot start &quot;&#x27; + act.title + &#x27;&quot; while &quot;&#x27; + active.title + &#x27;&quot; is still active.&#x27;);
+          }</pre></section><script>function show(n){document.querySelectorAll("section").forEach((s,i)=>s.hidden=i!==n);document.querySelectorAll("button").forEach((b,i)=>b.className=i===n?"on":"")}show(0)</script>
